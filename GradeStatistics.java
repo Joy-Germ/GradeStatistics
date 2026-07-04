@@ -4,27 +4,27 @@
 import java.util.Scanner;
 
 public class GradeStatistics {
+
     public static void main(String[] args) {
 
         Scanner scnr = new Scanner(System.in);
 
         float[] grades = new float[10];
-        float averageGrade = 0;
-        float maxGrade = 0;
-        float minGrade = 200.0f;
 
+        // INPUT PHASE (validated)
         for (int i = 0; i < 10; i++) {
-            System.out.print("Enter grade " + (i + 1) +": ");
-            grades[i] = scnr.nextFloat();
+            grades[i] = getValidGrade(scnr, i);
         }
-        
-// This code could be improved if I added a function that checks the user input. 
-// If the number is negative, above 100, or includes letters,
-// the program would ask the user to enter a valid grade.
 
+        // INITIALIZE using real data (not fake sentinel values)
+        float maxGrade = grades[0];
+        float minGrade = grades[0];
+        float averageGrade = 0;
+
+        // PROCESSING PHASE
         for (int i = 0; i < 10; i++) {
 
-            averageGrade = averageGrade + grades[i];
+            averageGrade += grades[i];
 
             if (grades[i] > maxGrade) {
                 maxGrade = grades[i];
@@ -35,25 +35,42 @@ public class GradeStatistics {
             }
         }
 
-// averageGrade is calculated after the loop because we don't want all 10 numbers 
-// individually divided by 10.
-
         averageGrade = averageGrade / 10;
 
-// After debugging I learned that if I don't close the previous for loop,
-// the second for loop will not allow me to declare (int i) again.
-
+        // OUTPUT PHASE
         for (int i = 0; i < 10; i++) {
             System.out.println("Grade " + (i + 1) + ": " + grades[i]);
         }
+
         System.out.println("Average grade: " + averageGrade);
         System.out.println("Maximum grade: " + maxGrade);
         System.out.println("Minimum grade: " + minGrade);
 
-// I learned that it is best practice to 
-// close the scnr to prevent memory leaks.
-
         scnr.close();
-        }
     }
 
+    // VALIDATION METHOD (modular + reusable)
+    public static float getValidGrade(Scanner scnr, int index) {
+
+        float grade;
+
+        while (true) {
+
+            System.out.print("Enter grade " + (index + 1) + ": ");
+
+            if (scnr.hasNextFloat()) {
+                grade = scnr.nextFloat();
+
+                if (grade >= 0 && grade <= 100) {
+                    return grade;
+                } else {
+                    System.out.println("Invalid grade. Must be 0–100.");
+                }
+
+            } else {
+                System.out.println("Invalid input. Please enter a number.");
+                scnr.next(); // clear invalid input
+            }
+        }
+    }
+}
